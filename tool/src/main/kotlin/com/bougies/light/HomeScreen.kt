@@ -22,8 +22,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import androidx.compose.foundation.text.input.rememberTextFieldState
 
 class HomeScreenViewModel(private val ctx:SealedLightContext):LightViewModel<Unit>() {
  private val repo=Repository(ctx.filesDir)
@@ -31,9 +30,9 @@ class HomeScreenViewModel(private val ctx:SealedLightContext):LightViewModel<Uni
  val data=MutableStateFlow(repo.cached(settings.value))
  val busy=MutableStateFlow(false)
  val failed=MutableStateFlow(false)
- val page=MutableStateFlow("home")
+ val page=MutableStateFlow(if(settings.value.city==null) "setup" else "home")
  override fun onScreenShow(screen:SimpleLightScreen<Unit>) { super.onScreenShow(screen); refresh() }
- override fun onBackPressed():Boolean { if(page.value=="home") return false; page.value="home"; return true }
+ override fun onBackPressed():Boolean { if(page.value=="home" || page.value=="setup") return false; page.value=if(settings.value.city==null) "setup" else "home"; return true }
  fun update(s:Settings) { repo.save(s); settings.value=s; data.value=repo.cached(s); refresh() }
  fun refresh() {
   val s=settings.value; if(s.city==null || busy.value) return
@@ -52,6 +51,26 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
  override fun createViewModel()=HomeScreenViewModel(lightContext)
  @Composable override fun Content() {
   val s by viewModel.settings.collectAsState(); val data by viewModel.data.collectAsState(); val busy by viewModel.busy.collectAsState(); val failed by viewModel.failed.collectAsState(); val page by viewModel.page.collectAsState(); val colors by LightThemeController.colors.collectAsState()
+  var draft by remember { mutableStateOf(s) }
+  var query by remember { mutableStateOf("") }
+  var editing by remember { mutableStateOf(false) }
+  var remote by remember { mutableStateOf(emptyList<City>()) }
+  var searching by remember { mutableStateOf(false) }
+  var searchFailed by remember { mutableStateOf(false) }
+  val searchLang=if(s.city==null) draft.lang else s.lang
+  val searchLabel=localized(searchLang,"Rechercher une ville","Search city","חיפוש עיר","Buscar ciudad","Поиск города","Pesquisar cidade")
+  LaunchedEffect(query,searchLang) {
+   remote=emptyList(); searchFailed=false; searching=false
+   if(query.trim().length>=2) {
+    searching=true
+    try { remote=searchWorldCities(query,searchLang) }
+    catch(e:CancellationException) { throw e }
+    catch(e:Exception) { searchFailed=true }
+    finally { searching=false }
+   }
+  }
+  val results=if(query.isBlank()) localCities("") else (remote+localCities(query)).distinctBy { it.id }
+
   var now by remember { mutableStateOf(Instant.now()) }
   LaunchedEffect(Unit) { while(true) { now=Instant.now(); kotlinx.coroutines.delay(30000) } }
   fun t(key:String)=Translations.t(key,s.lang)
@@ -59,21 +78,21 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
    val period=data?.upcomingPeriods?.firstOrNull { Instant.parse(it.havdalahFull).isAfter(now) }
    val shabbatActive = period != null && !now.isBefore(Instant.parse(period.candleLightingFull))
    LaunchedEffect(shabbatActive) { if(shabbatActive) viewModel.page.value="home" }
-   if(shabbatActive) {
-    Column(Modifier.fillMaxSize().background(LightThemeTokens.colors.background).padding(horizontal=1.5f.gridUnitsAsDp(), vertical=0.7f.verticalGridUnitsAsDp())) {
-     LightText("Bougies",variant=LightTextVariant.Title)
-     Column(Modifier.fillMaxWidth().weight(1f), horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center) {
-      Image(painterResource(R.drawable.bougies_candles),contentDescription=null,modifier=Modifier.fillMaxWidth(0.58f).weight(1f,fill=false).aspectRatio(1f),colorFilter=ColorFilter.tint(LightThemeTokens.colors.content))
-      Spacer(Modifier.height(12.dp))
-      LightText(t("shabbatShalom"),variant=LightTextVariant.Title,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
-      Spacer(Modifier.height(8.dp))
-      LightText(t("shabbatInProgress"),variant=LightTextVariant.Copy,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
-     }
+   if(editing && !shabbatActive) {
+    val state=rememberTextFieldState(query)
+    LightTextInputEditor(title=searchLabel,state=state,onSubmit={ query=it.toString().trim(); editing=false },onBack={ editing=false },keyboardOptionsFlow=rememberKeyboardOptions(),submitLabel=searchLabel,singleLine=true)
+   } else if(shabbatActive && s.city!=null) {
+    Column(Modifier.fillMaxSize().background(LightThemeTokens.colors.background).padding(24.dp), horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center) {
+     Image(painterResource(R.drawable.bougies_candles),contentDescription=null,modifier=Modifier.fillMaxWidth(0.62f).aspectRatio(1f),colorFilter=ColorFilter.tint(LightThemeTokens.colors.content))
+     Spacer(Modifier.height(20.dp))
+     LightText(t("shabbatShalom"),variant=LightTextVariant.Subtitle,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+     Spacer(Modifier.height(12.dp))
+     LightText(t("shabbatInProgress"),variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
     }
-   } else if(page=="home") {
+   } else if(page=="home" && s.city!=null) {
     Column(Modifier.fillMaxSize().background(LightThemeTokens.colors.background).padding(horizontal=1.5f.gridUnitsAsDp(), vertical=0.7f.verticalGridUnitsAsDp())) {
-     LightText("Bougies",variant=LightTextVariant.Title)
-     LightText(s.city?.name ?: t("changeCity"),variant=LightTextVariant.Copy,modifier=Modifier.fillMaxWidth().lightClickable { viewModel.page.value="cities" }.padding(vertical=0.5f.verticalGridUnitsAsDp()),maxLines=1,overflow=TextOverflow.Ellipsis,underline=true)
+     LightText("Bougies",variant=LightTextVariant.Heading,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+     LightText(s.city?.name ?: t("changeCity"),variant=LightTextVariant.Copy,modifier=Modifier.fillMaxWidth().lightClickable { query=""; viewModel.page.value="cities" }.padding(vertical=0.5f.verticalGridUnitsAsDp()),maxLines=1,overflow=TextOverflow.Ellipsis,align=TextAlign.Center)
      Box(Modifier.fillMaxWidth().weight(1f),contentAlignment=Alignment.CenterStart) {
       TimeRow(R.drawable.bougies_candles,t("candleLighting"),period?.candleLighting ?: "—",t("friday"))
      }
@@ -94,25 +113,41 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
       NavIcon(R.drawable.bougies_settings,localized(s.lang,"Réglages","Settings","הגדרות","Ajustes","Настройки","Definições"),Modifier.weight(1f)) { viewModel.page.value="settings" }
      }
     }
+   } else if(page=="setup" || s.city==null) {
+    fun dt(key:String)=Translations.t(key,draft.lang)
+    Column(Modifier.fillMaxSize().background(LightThemeTokens.colors.background).verticalScroll(rememberScrollState()).padding(24.dp)) {
+     LightText("Bougies",variant=LightTextVariant.Heading,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+     Spacer(Modifier.height(16.dp))
+     LightText(dt("language"),variant=LightTextVariant.Heading)
+     listOf("FR","EN","HE","ES","RU","PT").chunked(3).forEach { group ->
+      Row(Modifier.fillMaxWidth()) { group.forEach { lang ->
+       LightText(if(draft.lang==lang) "✓ $lang" else lang,variant=LightTextVariant.Copy,modifier=Modifier.weight(1f).lightClickable { draft=draft.copy(lang=lang) }.padding(vertical=12.dp),align=TextAlign.Center)
+      } }
+     }
+     Rule()
+     LightText(dt("changeCity"),variant=LightTextVariant.Heading)
+     LightTextField(label=searchLabel,value=query,placeholder=searchLabel,onClick={ editing=true })
+     draft.city?.let { LightText("✓ "+cityLabel(it),variant=LightTextVariant.Copy) }
+     Rule()
+     LightText(dt("havdalahCalcTitle"),variant=LightTextVariant.Heading)
+     listOf("tzeit","42","50","72").forEach { mode -> Action((if(mode==draft.mode) "✓ " else "")+if(mode=="tzeit") "8.5°" else "$mode min") { draft=draft.copy(mode=mode) } }
+     if(draft.city!=null) Action(dt("validate")) { viewModel.update(draft); viewModel.page.value="home" }
+     CityResults(results,searching,searchFailed,searchLang) { draft=draft.copy(city=it); query="" }
+    }
    } else Column(Modifier.fillMaxSize().background(LightThemeTokens.colors.background).verticalScroll(rememberScrollState()).padding(24.dp)) {
     LightText("Bougies",variant=LightTextVariant.Heading)
     Spacer(Modifier.height(20.dp))
     when(page) {
-     "cities" -> { LightText(t("changeCity"),variant=LightTextVariant.Heading); cities.forEach { city -> Action(city.name) { viewModel.update(s.copy(city=city)); viewModel.page.value="home" } } }
+     "cities" -> { LightText(t("changeCity"),variant=LightTextVariant.Heading)
+      LightTextField(label=searchLabel,value=query,placeholder=searchLabel,onClick={ editing=true })
+      CityResults(results,searching,searchFailed,searchLang) { viewModel.update(s.copy(city=it)); query=""; viewModel.page.value="home" }
+     }
      "settings" -> {
-      Action(t("changeCity")) { viewModel.page.value="cities" }
+      Action(t("changeCity")) { query=""; viewModel.page.value="cities" }
       LightText(t("language"),variant=LightTextVariant.Detail)
       listOf("FR","EN","HE","ES","RU","PT").forEach { lang -> Action(if(lang==s.lang) "✓ $lang" else lang) { viewModel.update(s.copy(lang=lang)) } }
       LightText(t("havdalahCalcTitle"),variant=LightTextVariant.Detail)
       listOf("tzeit","42","50","72").forEach { mode -> Action((if(mode==s.mode) "✓ " else "")+if(mode=="tzeit") "8.5°" else "$mode min") { viewModel.update(s.copy(mode=mode)) } }
-      Action(t("diagnosticsTitle")) { viewModel.page.value="diagnostics" }
-     }
-     "diagnostics" -> {
-      LightText(t("timezone")+" "+(s.city?.zone ?: "—"),variant=LightTextVariant.Copy)
-      LightText(t("lastSync")+(data?.let { Instant.ofEpochMilli(it.lastSyncTime).atZone(ZoneId.of(s.city!!.zone)).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")) } ?: "—"),variant=LightTextVariant.Copy)
-      LightText("Hebcal / HTTPS",variant=LightTextVariant.Detail)
-      LightText("Automatic alerts: not enabled in this build",variant=LightTextVariant.Detail)
-      Action("Refresh / Actualiser") { viewModel.refresh() }
      }
      "parasha" -> {
       LightText(t("parasha"),variant=LightTextVariant.Detail)
@@ -130,6 +165,12 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
    }
   }
  }
+ @Composable private fun CityResults(results:List<City>,searching:Boolean,failed:Boolean,lang:String,select:(City)->Unit) {
+  if(searching) LightText(Translations.t("syncing",lang),variant=LightTextVariant.Detail)
+  if(failed) LightText(localized(lang,"Recherche en ligne indisponible","Online search unavailable","חיפוש מקוון אינו זמין","Búsqueda en línea no disponible","Поиск недоступен","Pesquisa online indisponível"),variant=LightTextVariant.Detail)
+  if(results.isEmpty() && !searching && !failed) LightText(localized(lang,"Aucune ville trouvée","No city found","לא נמצאה עיר","No se encontró ciudad","Город не найден","Nenhuma cidade encontrada"),variant=LightTextVariant.Detail)
+  results.forEach { city -> Action(cityLabel(city)) { select(city) } }
+ }
  @Composable private fun Rule() { Box(Modifier.fillMaxWidth().height(1.dp).background(LightThemeTokens.colors.contentSecondary)) }
  @Composable private fun TimeRow(icon:Int,label:String,time:String,day:String) {
   Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
@@ -137,7 +178,7 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
    Spacer(Modifier.width(1.2f.gridUnitsAsDp()))
    Column(Modifier.weight(1f)) {
     LightText(label,variant=LightTextVariant.Detail,maxLines=2)
-    LightText(time,variant=LightTextVariant.Title,monospace=true,maxLines=1)
+    LightText(time,variant=LightTextVariant.Subtitle,monospace=true,maxLines=1)
     LightText(day,variant=LightTextVariant.Fine,lighten=true)
    }
   }

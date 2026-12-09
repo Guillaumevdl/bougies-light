@@ -1,4 +1,4 @@
-# Bougies — Light Edition 1.2.0 (prototype)
+# Bougies — Light Edition 1.6.0 (prototype)
 
 Portage indépendant de Bougies sur Light SDK 0.4.2 (archive officielle fournie, commit f43c5f5c499aec12dde77fe9a44aeb9f5323da7e). Le README et la licence du SDK sont conservés.
 
@@ -15,3 +15,6 @@ Pas de notification automatique, GPS, recherche libre, ni synchronisation en arr
 
 ## Mode Chabbat 1.2
 Entre l’allumage et la Havdala (fin exclue), l’écran affiche uniquement le titre, deux grandes bougies et les deux textes traduits. Le contrôle horaire existant est effectué toutes les 30 secondes pendant l’affichage. Aucun réveil, notification ou alarme. Une période valide en cache ou obtenue auprès de Hebcal est nécessaire. Tester les deux limites horaires, la reprise après veille et les six langues sur appareil.
+
+## V1.6
+Accueil : titre Heading (38 contre 115 unités SDK), heures Subtitle (52 contre 115), ville centrée. Configuration initiale si aucune ville enregistrée, choix langue/ville/Havdala puis validation. Mode Chabbat sans titre ni navigation, chandeliers et message centrés. Compilation et rendu physique V1.6 non vérifiés.

@@ -1,36 +1,25 @@
-
 name: Build Bougies Light
-
 on:
   workflow_dispatch:
   push:
     branches: [main]
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v5
-
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
-
       - uses: gradle/actions/setup-gradle@v4
-
       - run: chmod +x gradlew
-
       - run: ./gradlew -DlightSdk.toolOnly=true :tool:assembleDebug :tool:lintDebug --stacktrace
-
       - uses: actions/upload-artifact@v4
         with:
           name: bougies-light-debug
