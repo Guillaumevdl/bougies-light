@@ -160,6 +160,10 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
       listOf("FR","EN","HE","ES","RU","PT").forEach { lang -> Action(if(lang==s.lang) "✓ $lang" else lang) { viewModel.update(s.copy(lang=lang)) } }
       LightText(t("havdalahCalcTitle"),variant=LightTextVariant.Detail)
       listOf("tzeit","42","50","72").forEach { mode -> Action((if(mode==s.mode) "✓ " else "")+if(mode=="tzeit") "8.5°" else "$mode min") { viewModel.update(s.copy(mode=mode)) } }
+      Spacer(Modifier.height(24.dp))
+      Rule()
+      Spacer(Modifier.height(16.dp))
+      AboutSection(s.lang)
      }
      "parasha" -> {
       LightText(t("parasha"),variant=LightTextVariant.Detail)
@@ -175,6 +179,24 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
     }
     if(page!="home") Action(t("back")) { viewModel.page.value="home" }
    }
+  }
+ }
+ @Composable private fun AboutSection(lang:String) {
+  Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally) {
+   LightText(Translations.t("about",lang),variant=LightTextVariant.Heading,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+   Spacer(Modifier.height(8.dp))
+   Image(painterResource(R.drawable.bougies_candles),contentDescription=null,modifier=Modifier.size(64.dp),colorFilter=ColorFilter.tint(LightThemeTokens.colors.content))
+   LightText("Bougies",variant=LightTextVariant.Subtitle,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+   LightText("1.9.0",variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
+   Spacer(Modifier.height(12.dp))
+   LightText(localized(lang,"Une application simple pour accompagner le Chabbat.","A simple app for Shabbat.","אפליקציה פשוטה לשבת.","Una aplicación sencilla para acompañar el Shabat.","Простое приложение для Шаббата.","Uma aplicação simples para acompanhar o Shabat."),variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+   Spacer(Modifier.height(12.dp))
+   LightText("bougies.app",variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+   LightText("guillaume.vdl13@gmail.com",variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+   Spacer(Modifier.height(12.dp))
+   LightText(localized(lang,"Open source · Sans publicité","Open source · No ads","קוד פתוח · ללא פרסומות","Código abierto · Sin publicidad","Открытый код · Без рекламы","Código aberto · Sem publicidade"),variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
+   LightText(Translations.t("timesProvidedByHebcal",lang),variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
+   Spacer(Modifier.height(16.dp))
   }
  }
  @Composable private fun CityResults(results:List<City>,searching:Boolean,failed:Boolean,lang:String,select:(City)->Unit) {
