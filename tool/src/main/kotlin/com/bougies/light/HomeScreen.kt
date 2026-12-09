@@ -2,6 +2,8 @@ package com.bougies.light
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import app.bougies.light.R
@@ -83,11 +85,21 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
     LightTextInputEditor(title=searchLabel,state=state,onSubmit={ query=it.toString().trim(); editing=false },onBack={ editing=false },keyboardOptionsFlow=rememberKeyboardOptions(),submitLabel=searchLabel,singleLine=true)
    } else if(shabbatActive && s.city!=null) {
     Column(Modifier.fillMaxSize().background(LightThemeTokens.colors.background).padding(24.dp), horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center) {
+     val starColor = LightThemeTokens.colors.content
+     Canvas(Modifier.fillMaxWidth(0.85f).height(54.dp)) {
+      val stars = listOf(Triple(.12f,.35f,3f),Triple(.39f,.08f,2f),Triple(.79f,.42f,4f),Triple(.26f,.75f,2.5f),Triple(.64f,.72f,2f),Triple(.92f,.88f,2f),Triple(.04f,.93f,2f),Triple(.54f,.31f,2.5f))
+      stars.forEach { (x,y,r) ->
+       val center = Offset(size.width*x,size.height*y)
+       val radius = r.dp.toPx()
+       drawLine(starColor,center-Offset(radius,0f),center+Offset(radius,0f),strokeWidth=.8.dp.toPx())
+       drawLine(starColor,center-Offset(0f,radius),center+Offset(0f,radius),strokeWidth=.8.dp.toPx())
+      }
+     }
      Image(painterResource(R.drawable.bougies_candles),contentDescription=null,modifier=Modifier.fillMaxWidth(0.62f).aspectRatio(1f),colorFilter=ColorFilter.tint(LightThemeTokens.colors.content))
      Spacer(Modifier.height(20.dp))
      LightText(t("shabbatShalom"),variant=LightTextVariant.Subtitle,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
      Spacer(Modifier.height(12.dp))
-     LightText(t("shabbatInProgress"),variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
+     LightText(localized(s.lang,"Repos et sérénité.","Rest and serenity.","מנוחה ושלווה.","Descanso y serenidad.","Покой и безмятежность.","Descanso e serenidade."),variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
     }
    } else if(page=="home" && s.city!=null) {
     Column(Modifier.fillMaxSize().background(LightThemeTokens.colors.background).padding(horizontal=1.5f.gridUnitsAsDp(), vertical=0.7f.verticalGridUnitsAsDp())) {
