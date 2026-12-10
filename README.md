@@ -62,5 +62,3 @@ See the repository [LICENSE](LICENSE) for licensing information. Third-party ser
 ## Contact
 
 [bougies.app](https://bougies.app) · [Email](mailto:guillaume.vdl13@gmail.com)
-
-Independent community project, not affiliated with or endorsed by Light.
