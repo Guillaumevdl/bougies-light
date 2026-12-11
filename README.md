@@ -6,7 +6,7 @@
 
 A minimal Shabbat tool for the Light Phone III.
 
-<img src="screenshots/home.png" width="290" alt="Bougies home screen on Light Phone III, showing candle-lighting and Havdalah times in Marseille">
+<img src="screenshots/home.png" width="290" alt="Bougies home screen on Light Phone III, showing candle-lighting and Havdalah times and the weekly parasha in Marseille">
 
 *Actual Light Phone III screenshot · French interface*
 
@@ -20,7 +20,7 @@ Bougies brings the essentials of Shabbat to LightOS: local candle-lighting and H
 
 - Candle-lighting and Havdalah times for cities worldwide.
 - City search and configurable Havdalah calculation.
-- Weekly parasha and a short summary.
+- Weekly parasha displayed on the home screen; tap its name to open a short summary.
 - Automatic Shabbat screen with candles and stars, while the tool is in use.
 - Locally cached times for offline access after a successful refresh.
 - Six languages: English, French, Hebrew, Spanish, Russian and Portuguese.
@@ -49,7 +49,7 @@ Alternatively, run **Build Bougies Light** in GitHub Actions. See the [original 
 
 ## Project status
 
-Version 1.10.0 — installed on Light Phone III; live Shabbat and Havdalah transition testing pending. Not yet listed in the official Tool Library.
+Version 1.11.0 — compiled and installed on Light Phone III; updated home screen verified on device. Live Shabbat and Havdalah transition testing pending. Not yet listed in the official Tool Library.
 
 ## Credits and license
 
@@ -62,3 +62,5 @@ See the repository [LICENSE](LICENSE) for licensing information. Third-party ser
 ## Contact
 
 [bougies.app](https://bougies.app) · [Email](mailto:guillaume.vdl13@gmail.com)
+
+Independent community project, not affiliated with or endorsed by Light.
