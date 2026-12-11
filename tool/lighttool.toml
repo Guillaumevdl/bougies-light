@@ -1,8 +1,8 @@
 [tool]
 id = "app.bougies.light"
 label = "Bougies"
-versionCode = 8
-versionName = "1.10.0"
+versionCode = 9
+versionName = "1.11.0"
 permissions = ["android.permission.INTERNET"]
 capabilities = []
 serverPackage = "com.lightos"

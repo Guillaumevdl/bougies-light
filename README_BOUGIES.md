@@ -1,4 +1,4 @@
-# Bougies — Light Edition 1.10.0
+# Bougies — Light Edition 1.11.0
 
 A simple Shabbat tool for Light Phone III. Six languages, worldwide city search, local settings and cached Shabbat times, contemplative Shabbat screen. No notifications or GPS.
 
@@ -15,4 +15,4 @@ GitHub Actions > Build Bougies Light, or JDK 17 and Android SDK 36: `./gradlew -
 bougies.app — guillaume.vdl13@gmail.com
 
 ## Testing
-Verify initial setup, search, offline cache, Shabbat and Havdalah transitions, all six languages and both themes. Version 1.10 updates About and privacy disclosures only. Compilation and physical rendering of this version are not yet verified.
+Verify initial setup, search, offline cache, Shabbat and Havdalah transitions, all six languages and both themes. Version 1.11 adds a tappable weekly Torah portion label to the home screen. Compilation and physical rendering of this version are not yet verified.

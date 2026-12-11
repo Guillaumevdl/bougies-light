@@ -117,7 +117,12 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
       failed -> localized(s.lang,"Hors connexion","Offline","ללא חיבור","Sin conexión","Нет сети","Sem conexão")
       else -> ""
      }
-     LightText(status,variant=LightTextVariant.Fine,maxLines=1,overflow=TextOverflow.Ellipsis)
+     if(status.isNotBlank()) {
+      LightText(status,variant=LightTextVariant.Fine,maxLines=1,overflow=TextOverflow.Ellipsis)
+     }
+     period?.parasha?.takeIf { it.isNotBlank() }?.let { name ->
+      LightText("${t("parasha")} · $name",variant=LightTextVariant.Superfine,modifier=Modifier.fillMaxWidth().lightClickable(onClickLabel=t("parasha"),role=Role.Button) { viewModel.page.value="parasha" }.padding(vertical=8.dp),align=TextAlign.Center,lighten=true,maxLines=1,overflow=TextOverflow.Ellipsis)
+     }
      Rule()
      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
       NavIcon(R.drawable.bougies_book,t("parasha"),Modifier.weight(1f)) { viewModel.page.value="parasha" }
@@ -187,7 +192,7 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
    Spacer(Modifier.height(8.dp))
    Image(painterResource(R.drawable.bougies_candles),contentDescription=null,modifier=Modifier.size(64.dp),colorFilter=ColorFilter.tint(LightThemeTokens.colors.content))
    LightText("Bougies",variant=LightTextVariant.Subtitle,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
-   LightText("1.10.0",variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
+   LightText("1.11.0",variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
    Spacer(Modifier.height(12.dp))
    LightText(localized(lang,"Une application simple pour accompagner le Chabbat.","A simple app for Shabbat.","אפליקציה פשוטה לשבת.","Una aplicación sencilla para acompañar el Shabat.","Простое приложение для Шаббата.","Uma aplicação simples para acompanhar o Shabat."),variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
    Spacer(Modifier.height(12.dp))
