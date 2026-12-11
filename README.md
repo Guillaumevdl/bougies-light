@@ -6,9 +6,9 @@
 
 A minimal Shabbat tool for the Light Phone III.
 
-<img src="screenshots/home.png" width="290" alt="Bougies home screen on Light Phone III, showing candle-lighting and Havdalah times and the weekly parasha in Marseille">
+<img src="screenshots/home-en.png" width="260" alt="English home screen"> <img src="screenshots/shabbat.png" width="260" alt="Shabbat mode with candles and stars"> <img src="screenshots/home-he.png" width="260" alt="Hebrew right-to-left home screen">
 
-*Actual Light Phone III screenshot · French interface*
+*Actual Light Phone III screenshots · English home screen · Shabbat mode · Hebrew home screen*
 
 </div>
 
@@ -23,7 +23,7 @@ Bougies brings the essentials of Shabbat to LightOS: local candle-lighting and H
 - Weekly parasha displayed on the home screen; tap its name to open a short summary.
 - Automatic Shabbat screen with candles and stars, while the tool is in use.
 - Locally cached times for offline access after a successful refresh.
-- Six languages: English, French, Hebrew, Spanish, Russian and Portuguese.
+- Six languages: English, French, Hebrew, Spanish, Russian and Portuguese, with right-to-left layout and Hebrew parasha names in Hebrew mode.
 - Minimal monochrome interface with light and dark themes.
 - No advertising, analytics integration, GPS or notifications.
 
@@ -38,6 +38,14 @@ In traditional Jewish observance, the use of electronic devices is avoided durin
 Bougies respects this tradition. Its Shabbat mode is not an invitation to use the phone, but a quiet, contemplative screen for those who happen to open the tool.
 
 Perhaps the best way to experience this feature is not to see it at all.
+
+## More screenshots
+
+<div align="center">
+<img src="screenshots/home.png" width="260" alt="French home screen"> <img src="screenshots/parasha-en.png" width="260" alt="Weekly Torah portion summary in English">
+
+*French home screen · Weekly parasha summary*
+</div>
 
 ## Privacy
 
@@ -57,7 +65,7 @@ Alternatively, run **Build Bougies Light** in GitHub Actions. See the [original 
 
 ## Project status
 
-Version 1.11.0 — compiled and installed on Light Phone III; updated home screen verified on device. Live Shabbat and Havdalah transition testing pending. Not yet listed in the official Tool Library.
+Version 1.12.0 — compiled and tested on Light Phone III, including the Hebrew right-to-left interface and live activation of Shabbat mode. Final live Havdalah transition validation is pending. Not yet listed in the official Tool Library.
 
 ## Credits and license
 
