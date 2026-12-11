@@ -13,6 +13,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.Role
@@ -76,13 +78,17 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
   var now by remember { mutableStateOf(Instant.now()) }
   LaunchedEffect(Unit) { while(true) { now=Instant.now(); kotlinx.coroutines.delay(30000) } }
   fun t(key:String)=Translations.t(key,s.lang)
+  val direction=if(searchLang=="HE") LayoutDirection.Rtl else LayoutDirection.Ltr
+  CompositionLocalProvider(LocalLayoutDirection provides direction) {
   LightTheme(colors=colors) {
    val period=data?.upcomingPeriods?.firstOrNull { Instant.parse(it.havdalahFull).isAfter(now) }
    val shabbatActive = period != null && !now.isBefore(Instant.parse(period.candleLightingFull))
    LaunchedEffect(shabbatActive) { if(shabbatActive) viewModel.page.value="home" }
    if(editing && !shabbatActive) {
     val state=rememberTextFieldState(query)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     LightTextInputEditor(title=searchLabel,state=state,onSubmit={ query=it.toString().trim(); editing=false },onBack={ editing=false },keyboardOptionsFlow=rememberKeyboardOptions(),submitLabel=searchLabel,singleLine=true)
+    }
    } else if(shabbatActive && s.city!=null) {
     Column(Modifier.fillMaxSize().background(LightThemeTokens.colors.background).padding(24.dp), horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center) {
      val starColor = LightThemeTokens.colors.content
@@ -97,14 +103,14 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
      }
      Image(painterResource(R.drawable.bougies_candles),contentDescription=null,modifier=Modifier.fillMaxWidth(0.62f).aspectRatio(1f),colorFilter=ColorFilter.tint(LightThemeTokens.colors.content))
      Spacer(Modifier.height(20.dp))
-     LightText(t("shabbatShalom"),variant=LightTextVariant.Subtitle,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+     BougiesText(t("shabbatShalom"),variant=LightTextVariant.Subtitle,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
      Spacer(Modifier.height(12.dp))
-     LightText(localized(s.lang,"Repos et sérénité.","Rest and serenity.","מנוחה ושלווה.","Descanso y serenidad.","Покой и безмятежность.","Descanso e serenidade."),variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
+     BougiesText(localized(s.lang,"Repos et sérénité.","Rest and serenity.","מנוחה ושלווה.","Descanso y serenidad.","Покой и безмятежность.","Descanso e serenidade."),variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
     }
    } else if(page=="home" && s.city!=null) {
     Column(Modifier.fillMaxSize().background(LightThemeTokens.colors.background).padding(horizontal=1.5f.gridUnitsAsDp(), vertical=0.7f.verticalGridUnitsAsDp())) {
-     LightText("Bougies",variant=LightTextVariant.Heading,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
-     LightText(s.city?.name ?: t("changeCity"),variant=LightTextVariant.Copy,modifier=Modifier.fillMaxWidth().lightClickable { query=""; viewModel.page.value="cities" }.padding(vertical=0.5f.verticalGridUnitsAsDp()),maxLines=1,overflow=TextOverflow.Ellipsis,align=TextAlign.Center)
+     BougiesText("Bougies",variant=LightTextVariant.Heading,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+     BougiesText(s.city?.let { displayCity(it,s.lang) } ?: t("changeCity"),variant=LightTextVariant.Copy,modifier=Modifier.fillMaxWidth().lightClickable { query=""; viewModel.page.value="cities" }.padding(vertical=0.5f.verticalGridUnitsAsDp()),maxLines=1,overflow=TextOverflow.Ellipsis,align=TextAlign.Center)
      Box(Modifier.fillMaxWidth().weight(1f),contentAlignment=Alignment.CenterStart) {
       TimeRow(R.drawable.bougies_candles,t("candleLighting"),period?.candleLighting ?: "—",t("friday"))
      }
@@ -118,10 +124,10 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
       else -> ""
      }
      if(status.isNotBlank()) {
-      LightText(status,variant=LightTextVariant.Fine,maxLines=1,overflow=TextOverflow.Ellipsis)
+      BougiesText(status,variant=LightTextVariant.Fine,maxLines=1,overflow=TextOverflow.Ellipsis)
      }
      period?.parasha?.takeIf { it.isNotBlank() }?.let { name ->
-      LightText("${t("parasha")} · $name",variant=LightTextVariant.Superfine,modifier=Modifier.fillMaxWidth().lightClickable(onClickLabel=t("parasha"),role=Role.Button) { viewModel.page.value="parasha" }.padding(vertical=8.dp),align=TextAlign.Center,lighten=true,maxLines=1,overflow=TextOverflow.Ellipsis)
+      BougiesText("${t("parasha")} · ${displayParasha(name,s.lang)}",variant=LightTextVariant.Superfine,modifier=Modifier.fillMaxWidth().lightClickable(onClickLabel=t("parasha"),role=Role.Button) { viewModel.page.value="parasha" }.padding(vertical=8.dp),align=TextAlign.Center,lighten=true,maxLines=1,overflow=TextOverflow.Ellipsis)
      }
      Rule()
      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
@@ -133,37 +139,37 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
    } else if(page=="setup" || s.city==null) {
     fun dt(key:String)=Translations.t(key,draft.lang)
     Column(Modifier.fillMaxSize().background(LightThemeTokens.colors.background).verticalScroll(rememberScrollState()).padding(24.dp)) {
-     LightText("Bougies",variant=LightTextVariant.Heading,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+     BougiesText("Bougies",variant=LightTextVariant.Heading,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
      Spacer(Modifier.height(16.dp))
-     LightText(dt("language"),variant=LightTextVariant.Heading)
+     BougiesText(dt("language"),variant=LightTextVariant.Heading)
      listOf("FR","EN","HE","ES","RU","PT").chunked(3).forEach { group ->
       Row(Modifier.fillMaxWidth()) { group.forEach { lang ->
-       LightText(if(draft.lang==lang) "✓ $lang" else lang,variant=LightTextVariant.Copy,modifier=Modifier.weight(1f).lightClickable { draft=draft.copy(lang=lang) }.padding(vertical=12.dp),align=TextAlign.Center)
+       BougiesText(if(draft.lang==lang) "✓ $lang" else lang,variant=LightTextVariant.Copy,modifier=Modifier.weight(1f).lightClickable { draft=draft.copy(lang=lang) }.padding(vertical=12.dp),align=TextAlign.Center)
       } }
      }
      Rule()
-     LightText(dt("changeCity"),variant=LightTextVariant.Heading)
+     BougiesText(dt("changeCity"),variant=LightTextVariant.Heading)
      LightTextField(label=searchLabel,value=query,placeholder=searchLabel,onClick={ editing=true })
-     draft.city?.let { LightText("✓ "+cityLabel(it),variant=LightTextVariant.Copy) }
+     draft.city?.let { BougiesText("✓ "+displayCityLabel(it,draft.lang),variant=LightTextVariant.Copy) }
      Rule()
-     LightText(dt("havdalahCalcTitle"),variant=LightTextVariant.Heading)
+     BougiesText(dt("havdalahCalcTitle"),variant=LightTextVariant.Heading)
      listOf("tzeit","42","50","72").forEach { mode -> Action((if(mode==draft.mode) "✓ " else "")+if(mode=="tzeit") "8.5°" else "$mode min") { draft=draft.copy(mode=mode) } }
      if(draft.city!=null) Action(dt("validate")) { viewModel.update(draft); viewModel.page.value="home" }
      CityResults(results,searching,searchFailed,searchLang) { draft=draft.copy(city=it); query="" }
     }
    } else Column(Modifier.fillMaxSize().background(LightThemeTokens.colors.background).verticalScroll(rememberScrollState()).padding(24.dp)) {
-    LightText("Bougies",variant=LightTextVariant.Heading)
+    BougiesText("Bougies",variant=LightTextVariant.Heading)
     Spacer(Modifier.height(20.dp))
     when(page) {
-     "cities" -> { LightText(t("changeCity"),variant=LightTextVariant.Heading)
+     "cities" -> { BougiesText(t("changeCity"),variant=LightTextVariant.Heading)
       LightTextField(label=searchLabel,value=query,placeholder=searchLabel,onClick={ editing=true })
       CityResults(results,searching,searchFailed,searchLang) { viewModel.update(s.copy(city=it)); query=""; viewModel.page.value="home" }
      }
      "settings" -> {
       Action(t("changeCity")) { query=""; viewModel.page.value="cities" }
-      LightText(t("language"),variant=LightTextVariant.Detail)
+      BougiesText(t("language"),variant=LightTextVariant.Detail)
       listOf("FR","EN","HE","ES","RU","PT").forEach { lang -> Action(if(lang==s.lang) "✓ $lang" else lang) { viewModel.update(s.copy(lang=lang)) } }
-      LightText(t("havdalahCalcTitle"),variant=LightTextVariant.Detail)
+      BougiesText(t("havdalahCalcTitle"),variant=LightTextVariant.Detail)
       listOf("tzeit","42","50","72").forEach { mode -> Action((if(mode==s.mode) "✓ " else "")+if(mode=="tzeit") "8.5°" else "$mode min") { viewModel.update(s.copy(mode=mode)) } }
       Spacer(Modifier.height(24.dp))
       Rule()
@@ -171,14 +177,14 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
       AboutSection(s.lang)
      }
      "parasha" -> {
-      LightText(t("parasha"),variant=LightTextVariant.Detail)
-      LightText(period?.parasha?.ifBlank { "—" } ?: "—",variant=LightTextVariant.Heading)
+      BougiesText(t("parasha"),variant=LightTextVariant.Detail)
+      BougiesText(period?.parasha?.takeIf { it.isNotBlank() }?.let { displayParasha(it,s.lang) } ?: "—",variant=LightTextVariant.Heading)
       if(!period?.parasha.isNullOrBlank()) {
        val details=ParashotData.getParashaSummary(period!!.parasha,s.lang)
-       LightText(details["summary"].orEmpty(),variant=LightTextVariant.Copy)
+       BougiesText(details["summary"].orEmpty(),variant=LightTextVariant.Copy)
       }
       Spacer(Modifier.height(16.dp))
-      LightText(t("timesProvidedByHebcal"),variant=LightTextVariant.Detail)
+      BougiesText(t("timesProvidedByHebcal"),variant=LightTextVariant.Detail)
      }
      else -> Unit
     }
@@ -186,39 +192,56 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
    }
   }
  }
+ }
+ @Composable private fun BougiesText(text:String,variant:LightTextVariant,modifier:Modifier=Modifier,align:TextAlign?=null,lighten:Boolean=false,monospace:Boolean=false,maxLines:Int=Int.MAX_VALUE,overflow:TextOverflow=TextOverflow.Clip) {
+  val rtl=LocalLayoutDirection.current==LayoutDirection.Rtl
+  LightText(text=text,variant=variant,modifier=if(rtl && align==null) modifier.fillMaxWidth() else modifier,align=align ?: if(rtl) TextAlign.Right else null,lighten=lighten,monospace=monospace,maxLines=maxLines,overflow=overflow)
+ }
+ private fun displayParasha(name:String,lang:String):String = if(lang=="HE") ParashotData.getParashaSummary(name,lang)["title"] ?: name else name
+ private fun displayCity(city:City,lang:String):String = if(lang=="HE") when(city.id) {
+  2995469 -> "מרסיי"
+  2988507 -> "פריז"
+  281184 -> "ירושלים"
+  293397 -> "תל אביב"
+  294801 -> "חיפה"
+  2643743 -> "לונדון"
+  5128581 -> "ניו יורק"
+  else -> city.name
+ } else city.name
+ private fun displayCityLabel(city:City,lang:String):String = if(lang=="HE") cityLabel(city.copy(name=displayCity(city,lang))) else cityLabel(city)
  @Composable private fun AboutSection(lang:String) {
   Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally) {
-   LightText(Translations.t("about",lang),variant=LightTextVariant.Heading,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+   BougiesText(Translations.t("about",lang),variant=LightTextVariant.Heading,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
    Spacer(Modifier.height(8.dp))
    Image(painterResource(R.drawable.bougies_candles),contentDescription=null,modifier=Modifier.size(64.dp),colorFilter=ColorFilter.tint(LightThemeTokens.colors.content))
-   LightText("Bougies",variant=LightTextVariant.Subtitle,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
-   LightText("1.11.0",variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
+   BougiesText("Bougies",variant=LightTextVariant.Subtitle,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+   BougiesText("1.12.0",variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
    Spacer(Modifier.height(12.dp))
-   LightText(localized(lang,"Une application simple pour accompagner le Chabbat.","A simple app for Shabbat.","אפליקציה פשוטה לשבת.","Una aplicación sencilla para acompañar el Shabat.","Простое приложение для Шаббата.","Uma aplicação simples para acompanhar o Shabat."),variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+   BougiesText(localized(lang,"Une application simple pour accompagner le Chabbat.","A simple app for Shabbat.","אפליקציה פשוטה לשבת.","Una aplicación sencilla para acompañar el Shabat.","Простое приложение для Шаббата.","Uma aplicação simples para acompanhar o Shabat."),variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
    Spacer(Modifier.height(12.dp))
-   LightText(localized(lang,"Libre et open source","Free and open source","חופשי וקוד פתוח","Libre y de código abierto","Свободное ПО с открытым кодом","Livre e de código aberto"),variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
-   LightText("github.com/Guillaumevdl/bougies-light",variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
-   LightText(localized(lang,"Développé avec le SDK LightOS","Built with the LightOS SDK","פותח באמצעות LightOS SDK","Desarrollado con el SDK de LightOS","Создано с LightOS SDK","Desenvolvido com o SDK LightOS"),variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
-   Spacer(Modifier.height(12.dp))
-   Rule()
-   Spacer(Modifier.height(12.dp))
-   LightText(localized(lang,"Confidentialité","Privacy","פרטיות","Privacidad","Конфиденциальность","Privacidade"),variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
-   LightText(localized(lang,"Sans publicité, suivi ni statistiques d’utilisation.","No ads, tracking or analytics.","ללא פרסומות, מעקב או ניתוח שימוש.","Sin publicidad, seguimiento ni analíticas.","Без рекламы, отслеживания и аналитики.","Sem publicidade, rastreamento ou análise de uso."),variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
-   LightText(localized(lang,"Les recherches de villes et la langue sont envoyées à Open-Meteo. L’identifiant GeoNames de la ville, les dates et les paramètres du calendrier sont envoyés à Hebcal. Ces services reçoivent aussi votre adresse IP. Les préférences et horaires sont conservés sur l’appareil.","City searches and language are sent to Open-Meteo. The city GeoNames ID, dates and calendar settings are sent to Hebcal. These services also receive your IP address. Preferences and times are stored on the device.","חיפושי ערים והשפה נשלחים ל־Open-Meteo. מזהה העיר ב־GeoNames, התאריכים והגדרות הלוח נשלחים ל־Hebcal. שירותים אלה מקבלים גם את כתובת ה־IP שלכם. ההעדפות והזמנים נשמרים במכשיר.","Las búsquedas de ciudades y el idioma se envían a Open-Meteo. El identificador GeoNames de la ciudad, las fechas y los ajustes del calendario se envían a Hebcal. Estos servicios también reciben tu dirección IP. Las preferencias y horarios se guardan en el dispositivo.","Поисковые запросы городов и язык отправляются в Open-Meteo. Идентификатор города GeoNames, даты и настройки календаря отправляются в Hebcal. Эти сервисы также получают ваш IP-адрес. Настройки и время сохраняются на устройстве.","As pesquisas de cidades e o idioma são enviados ao Open-Meteo. O identificador GeoNames da cidade, as datas e as configurações do calendário são enviados ao Hebcal. Esses serviços também recebem seu endereço IP. As preferências e horários são guardados no dispositivo."),variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
+   BougiesText(localized(lang,"Libre et open source","Free and open source","חופשי וקוד פתוח","Libre y de código abierto","Свободное ПО с открытым кодом","Livre e de código aberto"),variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+   BougiesText("github.com/Guillaumevdl/bougies-light",variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
+   BougiesText(localized(lang,"Développé avec le SDK LightOS","Built with the LightOS SDK","פותח באמצעות LightOS SDK","Desarrollado con el SDK de LightOS","Создано с LightOS SDK","Desenvolvido com o SDK LightOS"),variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
    Spacer(Modifier.height(12.dp))
    Rule()
    Spacer(Modifier.height(12.dp))
-   LightText(localized(lang,"Crédits","Credits","קרדיטים","Créditos","Источники","Créditos"),variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
-   LightText(Translations.t("timesProvidedByHebcal",lang),variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
-   LightText(localized(lang,"Recherche de villes : Open-Meteo / GeoNames","City search: Open-Meteo / GeoNames","חיפוש ערים: Open-Meteo / GeoNames","Búsqueda de ciudades: Open-Meteo / GeoNames","Поиск городов: Open-Meteo / GeoNames","Pesquisa de cidades: Open-Meteo / GeoNames"),variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
+   BougiesText(localized(lang,"Confidentialité","Privacy","פרטיות","Privacidad","Конфиденциальность","Privacidade"),variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+   BougiesText(localized(lang,"Sans publicité, suivi ni statistiques d’utilisation.","No ads, tracking or analytics.","ללא פרסומות, מעקב או ניתוח שימוש.","Sin publicidad, seguimiento ni analíticas.","Без рекламы, отслеживания и аналитики.","Sem publicidade, rastreamento ou análise de uso."),variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
+   BougiesText(localized(lang,"Les recherches de villes et la langue sont envoyées à Open-Meteo. L’identifiant GeoNames de la ville, les dates et les paramètres du calendrier sont envoyés à Hebcal. Ces services reçoivent aussi votre adresse IP. Les préférences et horaires sont conservés sur l’appareil.","City searches and language are sent to Open-Meteo. The city GeoNames ID, dates and calendar settings are sent to Hebcal. These services also receive your IP address. Preferences and times are stored on the device.","חיפושי ערים והשפה נשלחים ל־Open-Meteo. מזהה העיר ב־GeoNames, התאריכים והגדרות הלוח נשלחים ל־Hebcal. שירותים אלה מקבלים גם את כתובת ה־IP שלכם. ההעדפות והזמנים נשמרים במכשיר.","Las búsquedas de ciudades y el idioma se envían a Open-Meteo. El identificador GeoNames de la ciudad, las fechas y los ajustes del calendario se envían a Hebcal. Estos servicios también reciben tu dirección IP. Las preferencias y horarios se guardan en el dispositivo.","Поисковые запросы городов и язык отправляются в Open-Meteo. Идентификатор города GeoNames, даты и настройки календаря отправляются в Hebcal. Эти сервисы также получают ваш IP-адрес. Настройки и время сохраняются на устройстве.","As pesquisas de cidades e o idioma são enviados ao Open-Meteo. O identificador GeoNames da cidade, as datas e as configurações do calendário são enviados ao Hebcal. Esses serviços também recebem seu endereço IP. As preferências e horários são guardados no dispositivo."),variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
+   Spacer(Modifier.height(12.dp))
+   Rule()
+   Spacer(Modifier.height(12.dp))
+   BougiesText(localized(lang,"Crédits","Credits","קרדיטים","Créditos","Источники","Créditos"),variant=LightTextVariant.Detail,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center)
+   BougiesText(Translations.t("timesProvidedByHebcal",lang),variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
+   BougiesText(localized(lang,"Recherche de villes : Open-Meteo / GeoNames","City search: Open-Meteo / GeoNames","חיפוש ערים: Open-Meteo / GeoNames","Búsqueda de ciudades: Open-Meteo / GeoNames","Поиск городов: Open-Meteo / GeoNames","Pesquisa de cidades: Open-Meteo / GeoNames"),variant=LightTextVariant.Fine,modifier=Modifier.fillMaxWidth(),align=TextAlign.Center,lighten=true)
    Spacer(Modifier.height(16.dp))
   }
  }
  @Composable private fun CityResults(results:List<City>,searching:Boolean,failed:Boolean,lang:String,select:(City)->Unit) {
-  if(searching) LightText(Translations.t("syncing",lang),variant=LightTextVariant.Detail)
-  if(failed) LightText(localized(lang,"Recherche en ligne indisponible","Online search unavailable","חיפוש מקוון אינו זמין","Búsqueda en línea no disponible","Поиск недоступен","Pesquisa online indisponível"),variant=LightTextVariant.Detail)
-  if(results.isEmpty() && !searching && !failed) LightText(localized(lang,"Aucune ville trouvée","No city found","לא נמצאה עיר","No se encontró ciudad","Город не найден","Nenhuma cidade encontrada"),variant=LightTextVariant.Detail)
-  results.forEach { city -> Action(cityLabel(city)) { select(city) } }
+  if(searching) BougiesText(Translations.t("syncing",lang),variant=LightTextVariant.Detail)
+  if(failed) BougiesText(localized(lang,"Recherche en ligne indisponible","Online search unavailable","חיפוש מקוון אינו זמין","Búsqueda en línea no disponible","Поиск недоступен","Pesquisa online indisponível"),variant=LightTextVariant.Detail)
+  if(results.isEmpty() && !searching && !failed) BougiesText(localized(lang,"Aucune ville trouvée","No city found","לא נמצאה עיר","No se encontró ciudad","Город не найден","Nenhuma cidade encontrada"),variant=LightTextVariant.Detail)
+  results.forEach { city -> Action(displayCityLabel(city,lang)) { select(city) } }
  }
  @Composable private fun Rule() { Box(Modifier.fillMaxWidth().height(1.dp).background(LightThemeTokens.colors.contentSecondary)) }
  @Composable private fun TimeRow(icon:Int,label:String,time:String,day:String) {
@@ -226,9 +249,9 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
    Image(painterResource(icon),contentDescription=null,modifier=Modifier.size(3.5f.gridUnitsAsDp()),colorFilter=ColorFilter.tint(LightThemeTokens.colors.content))
    Spacer(Modifier.width(1.2f.gridUnitsAsDp()))
    Column(Modifier.weight(1f)) {
-    LightText(label,variant=LightTextVariant.Detail,maxLines=2)
-    LightText(time,variant=LightTextVariant.Subtitle,monospace=true,maxLines=1)
-    LightText(day,variant=LightTextVariant.Fine,lighten=true)
+    BougiesText(label,variant=LightTextVariant.Detail,maxLines=2)
+    BougiesText(if(LocalLayoutDirection.current==LayoutDirection.Rtl) "\u200E$time\u200E" else time,variant=LightTextVariant.Subtitle,monospace=true,maxLines=1)
+    BougiesText(day,variant=LightTextVariant.Fine,lighten=true)
    }
   }
  }
@@ -238,5 +261,5 @@ class HomeScreen(activity:SealedLightActivity):LightScreen<Unit,HomeScreenViewMo
   }
  }
  private fun localized(lang:String,fr:String,en:String,he:String,es:String,ru:String,pt:String)=when(lang) { "FR"->fr; "HE"->he; "ES"->es; "RU"->ru; "PT"->pt; else->en }
- @Composable private fun Action(label:String, action:()->Unit) { LightText(text=label,variant=LightTextVariant.Copy,modifier=Modifier.fillMaxWidth().lightClickable { action() }.padding(vertical=12.dp)) }
+ @Composable private fun Action(label:String, action:()->Unit) { BougiesText(text=label,variant=LightTextVariant.Copy,modifier=Modifier.fillMaxWidth().lightClickable { action() }.padding(vertical=12.dp)) }
 }
