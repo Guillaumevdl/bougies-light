@@ -31,6 +31,14 @@ Bougies brings the essentials of Shabbat to LightOS: local candle-lighting and H
 
 From candle-lighting until Havdalah, Bougies replaces its regular home screen with a quiet greeting. After Havdalah, it returns to the regular view. The tool does not launch itself or wake the phone at these times.
 
+### A screen designed not to be seen
+
+In traditional Jewish observance, the use of electronic devices is avoided during Shabbat.
+
+Bougies respects this tradition. Its Shabbat mode is not an invitation to use the phone, but a quiet, contemplative screen for those who happen to open the tool.
+
+Perhaps the best way to experience this feature is not to see it at all.
+
 ## Privacy
 
 Preferences and cached times are stored locally. City search text and language are sent to Open-Meteo. The selected city's GeoNames identifier, date range and calendar options are sent to Hebcal. Both services receive the connection IP address. Bougies contains no advertising or analytics integration.
