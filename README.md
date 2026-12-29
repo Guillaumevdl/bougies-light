@@ -24,7 +24,6 @@ Bougies brings the essentials of Shabbat to LightOS: local candle-lighting and H
 - Automatic Shabbat screen with candles and stars, while the tool is in use.
 - Locally cached times for offline access after a successful refresh.
 - Six languages: English, French, Hebrew, Spanish, Russian and Portuguese, with right-to-left layout and Hebrew parasha names in Hebrew mode.
-- Minimal monochrome interface with light and dark themes.
 - No advertising, analytics integration, GPS or notifications.
 
 ## Shabbat mode
